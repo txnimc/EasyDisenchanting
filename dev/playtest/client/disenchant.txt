@@ -1,0 +1,12 @@
+# An enchanted item and a book in an anvil give an enchanted book, and the item comes back.
+
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+slot 1
+cmd item replace entity @a weapon.mainhand with minecraft:diamond_sword
+cmd enchant @a minecraft:sharpness 3
+cmd enchant @a minecraft:unbreaking 2
+wait 20
+java mod_loaded
+java disenchant
+logged director_ran /\[playtest\] finished/
