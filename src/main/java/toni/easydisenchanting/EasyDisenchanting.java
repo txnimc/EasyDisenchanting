@@ -2,7 +2,6 @@ package toni.easydisenchanting;
 
 import toni.easydisenchanting.foundation.config.AllConfigs;
 import toni.easydisenchanting.platform.Platform;
-import toni.easydisenchanting.playtest.PlaytestBoot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,7 +19,6 @@ public final class EasyDisenchanting {
 
     public static void init(Platform platform) {
         Platform.set(platform);
-        PlaytestBoot.init();
         AllConfigs.register();
         LOG.info("{} loaded on {}", NAME, platform.loader());
     }
