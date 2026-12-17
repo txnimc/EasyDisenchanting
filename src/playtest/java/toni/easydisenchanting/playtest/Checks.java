@@ -59,6 +59,17 @@ public final class Checks implements CheckSet {
                 if (!vanilla.getSlot(2).getItem().isEmpty())
                     return "FAIL a stick and a book gave " + vanilla.getSlot(2).getItem();
 
+                // a stack of books: one becomes the enchanted book, the others stay in the anvil
+                var stacked = new net.minecraft.world.inventory.AnvilMenu(0, player.getInventory(), access);
+                stacked.getSlot(0).set(item.copy());
+                stacked.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK, 16));
+                var fromStack = stacked.getSlot(2).getItem().copy();
+                if (fromStack.getItem() != net.minecraft.world.item.Items.ENCHANTED_BOOK)
+                    return "FAIL item + 16 books gave " + fromStack;
+                stacked.getSlot(2).onTake(player, fromStack);
+                if (stacked.getSlot(1).getItem().getCount() != 15)
+                    return "FAIL 16 books left " + stacked.getSlot(1).getItem() + " in the anvil";
+
                 return "[" + before + "] to a book for " + cost + " levels, item returned, merged to [" + after + "]";
             }).join();
             return ol1v3.comparator.api.Checks.result(!report.startsWith("FAIL"), report);

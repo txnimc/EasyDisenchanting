@@ -48,7 +48,7 @@ public final class AnvilModifier {
     }
 
     private static Result transfer(ItemStack item, ItemStack book) {
-        if (!item.isEnchanted() || item.getItem() == Items.ENCHANTED_BOOK || book.getItem() != Items.BOOK || book.getCount() != 1)
+        if (!item.isEnchanted() || item.getItem() == Items.ENCHANTED_BOOK || book.getItem() != Items.BOOK)
             return null;
 
         ItemStack finalBook = new ItemStack(Items.ENCHANTED_BOOK);
@@ -101,10 +101,24 @@ public final class AnvilModifier {
     public static void onTake(Player player, ItemStack left, ItemStack right) {
         if (right.getItem() == Items.BOOK)
             giveBack(player, left);
-        else if (left.getItem() == Items.BOOK)
+        else if (left.getItem() == Items.BOOK) {
             giveBack(player, right);
+            // a stack of books on the left: one is used, the anvil empties that slot, the rest come back
+            if (left.getCount() > 1 && right.isEnchanted())
+                giveBack(player, new ItemStack(Items.BOOK, left.getCount() - 1), false);
+        }
         else if (left.getItem() == Items.ENCHANTED_BOOK)
             giveBack(player, right);
+    }
+
+    private static void giveBack(Player player, ItemStack stack, boolean unused) {
+        if (!player.getInventory().add(stack)) {
+            //? if >=26.3 {
+            player.drop(stack, true, net.minecraft.util.Prediction.PREDICTED);
+            //?} else {
+            /*player.drop(stack, true);
+            *///?}
+        }
     }
 
     private static void giveBack(Player player, ItemStack item) {

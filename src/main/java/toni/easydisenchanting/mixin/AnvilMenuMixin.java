@@ -35,8 +35,9 @@ public abstract class AnvilMenuMixin {
 
         menu.easydisenchanting$resultSlots().setItem(0, result.output());
         this.cost.set(result.cost());
-        // the whole second slot is used up
-        this.repairItemCountCost = 0;
+        // a stack of books on the right: only one is used (0 would empty the whole slot)
+        var right = inputs.getItem(1);
+        this.repairItemCountCost = right.getItem() == net.minecraft.world.item.Items.BOOK && right.getCount() > 1 ? 1 : 0;
         //? if >=26.1 {
         this.onlyRenaming = false;
         //?}

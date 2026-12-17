@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- A stack of books works in the anvil, and only one book is used
+
 ## 2.0.0
 
 - Modernize on new template
