@@ -2,6 +2,7 @@
 
 ## 2.0.1
 
+- Updated to 26.4.1
 - A stack of books works in the anvil, and only one book is used
 
 ## 2.0.0
