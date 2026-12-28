@@ -2,22 +2,20 @@
 
 Allows transferring enchantments from items onto books using an anvil
 
-Built from one source tree for Fabric, NeoForge and Forge across Minecraft versions with
-[Stonecutter](https://stonecutter.kikugie.dev/). See
-`dev/playtest/README.md` for the automated playtests.
+Built with [RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle). This branch has its own source;
+newer Minecraft versions live on the main branch.
 
-| Minecraft | Loaders |
+| Minecraft | Loader |
 |---|---|
-| 26.4.1 | Fabric, NeoForge |
-| 26.1.2 | Fabric, NeoForge |
-| 1.21.1 | Fabric, NeoForge |
-| 1.20.1 | Fabric, Forge |
+| 1.12.2 | Forge |
+| 1.7.10 | Forge |
 
 ## Building
 
 Needs JDK 25 for Gradle (other JDKs are downloaded as needed).
 
 ```
-./gradlew dist          # all jars into dist/
-./gradlew :26.4.1-fabric:runClient
+./gradlew build                          # jars into <version>/build/libs/
+./gradlew :1.12.2:runClient
+./gradlew :1.12.2:runClient -Pplaytest   # the automated in-game checks, results in <version>/run/playtest-client/
 ```
