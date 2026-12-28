@@ -17,6 +17,16 @@ public final class Checks implements CheckSet {
         return count;
     }
 
+    private static String state(net.minecraft.world.entity.player.Player player) {
+        var inventory = player.getInventory();
+        String book = "none";
+        for (int i = 0; i < inventory.getContainerSize(); i++)
+            if (inventory.getItem(i).getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK)
+                book = AnvilModifier.describe(inventory.getItem(i));
+        return countPlain(player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)) + " plain, book [" + book + "], "
+            + player.containerMenu.getSlot(1).getItem().getCount() + " books left, " + player.experienceLevel + " levels";
+    }
+
     @Override
     public void register() {
         // disenchant: on the integrated server, the enchanted item in the player's hand and a book in an anvil give
@@ -73,6 +83,47 @@ public final class Checks implements CheckSet {
                 return "[" + before + "] to a book for " + cost + " levels, item returned, merged to [" + after + "]";
             }).join();
             return ol1v3.comparator.api.Checks.result(!report.startsWith("FAIL"), report);
+        });
+
+        // anvil_open: uses the anvil at 2 -60 0 and puts the item in the player's hand and a stack of books into it
+        ol1v3.comparator.api.Checks.register("anvil_open", () -> {
+            var minecraft = net.minecraft.client.Minecraft.getInstance();
+            var server = minecraft.getSingleplayerServer();
+            var player = server.getPlayerList().getPlayer(minecraft.player.getUUID());
+            boolean open = server.submit(() -> {
+                var pos = player.blockPosition().offset(2, 0, 0);
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+                var item = player.getMainHandItem().copy();
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                player.level.getBlockState(pos).use(player.level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                if (!(player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu))
+                    return false;
+                player.containerMenu.getSlot(0).set(item);
+                player.containerMenu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK, 16));
+                return true;
+            }).join();
+            return ol1v3.comparator.api.Checks.result(open, open ? "anvil filled" : "no anvil menu");
+        });
+
+        // anvil_take: a shift-click on the result, sent by the client like a real one
+        ol1v3.comparator.api.Checks.register("anvil_take", () -> {
+            var minecraft = net.minecraft.client.Minecraft.getInstance();
+            var menu = minecraft.player.containerMenu;
+            String shown = AnvilModifier.describe(menu.getSlot(2).getItem());
+            minecraft.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, minecraft.player);
+            return ol1v3.comparator.api.Checks.result(!shown.isEmpty(), "client sees a book with [" + shown + "]");
+        });
+
+        // anvil_taken <levels>: server and client both have the book, the plain item, 15 books in the anvil and that many levels left
+        ol1v3.comparator.api.Checks.registerWithArgument("anvil_taken", levels -> {
+            var minecraft = net.minecraft.client.Minecraft.getInstance();
+            var server = minecraft.getSingleplayerServer();
+            var onServer = server.getPlayerList().getPlayer(minecraft.player.getUUID());
+            String serverSide = server.submit(() -> state(onServer)).join();
+            String clientSide = state(minecraft.player);
+            String expected = "1 plain, book [sharpness=3, unbreaking=2], 15 books left, " + levels.trim() + " levels";
+            return ol1v3.comparator.api.Checks.result(serverSide.equals(expected) && clientSide.equals(expected),
+                "server: " + serverSide + " | client: " + clientSide);
         });
     }
 }

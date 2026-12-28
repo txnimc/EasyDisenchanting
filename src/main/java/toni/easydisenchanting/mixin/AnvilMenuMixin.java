@@ -20,7 +20,7 @@ import toni.easydisenchanting.AnvilModifier;
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
     @Shadow @Final private DataSlot cost;
-    @Shadow public int repairItemCountCost;
+    @Shadow private int repairItemCountCost;
 
     @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
     private void easydisenchanting$createResult(CallbackInfo ci) {
@@ -40,7 +40,11 @@ public abstract class AnvilMenuMixin {
     }
 
     @Inject(method = "onTake", at = @At("HEAD"))
+    //? if >=1.17 {
     private void easydisenchanting$onTake(Player player, ItemStack stack, CallbackInfo ci) {
+    //?} else {
+    /*private void easydisenchanting$onTake(Player player, ItemStack stack, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<ItemStack> cir) {
+    *///?}
         var inputs = ((ItemCombinerMenuAccessor) this).easydisenchanting$inputSlots();
         AnvilModifier.onTake(player, inputs.getItem(0), inputs.getItem(1));
     }

@@ -9,4 +9,23 @@ cmd enchant @a minecraft:unbreaking 2
 wait 20
 java mod_loaded
 java disenchant
+
+# the same in the real anvil screen, in survival: 5 of 30 levels, one of 16 books, the sword comes back plain
+cmd clear @a
+cmd gamemode survival @a
+cmd setblock 2 -60 0 minecraft:anvil
+cmd item replace entity @a weapon.mainhand with minecraft:diamond_sword
+cmd enchant @a minecraft:sharpness 3
+cmd enchant @a minecraft:unbreaking 2
+cmd experience set @a 30 levels
+wait 20
+java anvil_open
+until screen AnvilScreen
+wait 10
+shot anvil
+java anvil_take
+wait 10
+java anvil_taken 25
+shot taken
+close
 logged director_ran /\[playtest\] finished/
