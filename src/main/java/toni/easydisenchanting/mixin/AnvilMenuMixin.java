@@ -21,9 +21,6 @@ import toni.easydisenchanting.AnvilModifier;
 public abstract class AnvilMenuMixin {
     @Shadow @Final private DataSlot cost;
     @Shadow public int repairItemCountCost;
-    //? if >=26.1 {
-    @Shadow private boolean onlyRenaming;
-    //?}
 
     @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
     private void easydisenchanting$createResult(CallbackInfo ci) {
@@ -38,9 +35,6 @@ public abstract class AnvilMenuMixin {
         // a stack of books on the right: only one is used (0 would empty the whole slot)
         var right = inputs.getItem(1);
         this.repairItemCountCost = right.getItem() == net.minecraft.world.item.Items.BOOK && right.getCount() > 1 ? 1 : 0;
-        //? if >=26.1 {
-        this.onlyRenaming = false;
-        //?}
         ((AbstractContainerMenu) (Object) this).broadcastChanges();
         ci.cancel();
     }

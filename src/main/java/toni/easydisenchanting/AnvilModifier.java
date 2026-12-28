@@ -6,13 +6,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import toni.easydisenchanting.foundation.config.AllConfigs;
 
-//? if >=1.21 {
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
-//?} else {
-/*import net.minecraft.world.item.enchantment.EnchantmentHelper;
-*///?}
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -65,22 +59,7 @@ public final class AnvilModifier {
         var fromItem = getEnchantments(item);
         var fromBook = getEnchantments(book);
 
-        //? if >=1.21 {
-        var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-
-        HashSet<Holder<Enchantment>> all = new HashSet<>();
-        all.addAll(fromItem.keySet());
-        all.addAll(fromBook.keySet());
-
-        for (var key : all) {
-            int a = fromItem.getLevel(key);
-            int b = fromBook.getLevel(key);
-            mutable.set(key, Math.min(key.value().getMaxLevel(), a == b ? a + 1 : Math.max(a, b)));
-        }
-
-        var enchantments = mutable.toImmutable();
-        //?} else {
-        /*var enchantments = new HashMap<Enchantment, Integer>();
+        var enchantments = new HashMap<Enchantment, Integer>();
 
         HashSet<Enchantment> all = new HashSet<>();
         all.addAll(fromItem.keySet());
@@ -91,7 +70,6 @@ public final class AnvilModifier {
             int b = fromBook.getOrDefault(key, 0);
             enchantments.put(key, Math.min(key.getMaxLevel(), a == b ? a + 1 : Math.max(a, b)));
         }
-        *///?}
 
         setEnchantments(enchantments, finalBook);
         return new Result(finalBook, getCost(enchantments));
@@ -113,11 +91,7 @@ public final class AnvilModifier {
 
     private static void giveBack(Player player, ItemStack stack, boolean unused) {
         if (!player.getInventory().add(stack)) {
-            //? if >=26.3 {
-            player.drop(stack, true, net.minecraft.util.Prediction.PREDICTED);
-            //?} else {
-            /*player.drop(stack, true);
-            *///?}
+            player.drop(stack, true);
         }
     }
 
@@ -129,60 +103,18 @@ public final class AnvilModifier {
             return;
 
         ItemStack disenchanted = item.copy();
-        //? if >=1.21 {
-        setEnchantments(ItemEnchantments.EMPTY, disenchanted);
-        //?} else {
-        /*setEnchantments(new HashMap<>(), disenchanted);
-        *///?}
+        setEnchantments(new HashMap<>(), disenchanted);
 
         // a fixed cost of 0: the anvil still takes one level, which is given back
         if (AllConfigs.common().fixed_value.get() == 0)
             player.giveExperienceLevels(1);
 
         if (!player.getInventory().add(disenchanted)) {
-            //? if >=26.3 {
-            player.drop(disenchanted, true, net.minecraft.util.Prediction.PREDICTED);
-            //?} else {
-            /*player.drop(disenchanted, true);
-            *///?}
+            player.drop(disenchanted, true);
         }
     }
 
-    //? if >=1.21 {
-    private static int getCost(ItemEnchantments enchantments) {
-        int costFactor = 0;
-        for (var enchant : enchantments.keySet()) {
-            int level = Math.min(enchant.value().getMaxLevel(), enchantments.getLevel(enchant));
-            int rarity = Math.max(1, enchant.value().getAnvilCost() / 2);
-            costFactor += rarity * level;
-        }
-        return configuredCost(costFactor);
-    }
-
-    public static ItemEnchantments getEnchantments(ItemStack stack) {
-        if (stack.getItem() == Items.ENCHANTED_BOOK)
-            return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-        else
-            return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-    }
-
-    private static void setEnchantments(ItemEnchantments enchantments, ItemStack stack) {
-        if (stack.getItem() == Items.ENCHANTED_BOOK)
-            stack.set(DataComponents.STORED_ENCHANTMENTS, enchantments);
-        else
-            stack.set(DataComponents.ENCHANTMENTS, enchantments);
-    }
-
-    /** "efficiency=3, unbreaking=2": for the logs and the playtests. */
-    public static String describe(ItemStack stack) {
-        var sorted = new TreeMap<String, Integer>();
-        var enchantments = getEnchantments(stack);
-        for (var key : enchantments.keySet())
-            sorted.put(key.unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), enchantments.getLevel(key));
-        return join(sorted);
-    }
-    //?} else {
-    /*private static int getCost(Map<Enchantment, Integer> enchantments) {
+    private static int getCost(Map<Enchantment, Integer> enchantments) {
         int costFactor = 0;
         for (var enchant : enchantments.keySet()) {
             if (enchant == null)
@@ -215,7 +147,6 @@ public final class AnvilModifier {
             sorted.put(net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.getKey(entry.getKey()).getPath(), entry.getValue());
         return join(sorted);
     }
-    *///?}
 
     private static String join(Map<String, Integer> levels) {
         StringJoiner joiner = new StringJoiner(", ");
